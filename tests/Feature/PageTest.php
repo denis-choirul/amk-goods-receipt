@@ -16,6 +16,7 @@ class PageTest extends TestCase
             ->assertSee('Daftar Barang')
             ->assertSee('Riwayat Barang Masuk')
             ->assertSee('Master Barang')
-            ->assertSee('Ledger Stok');
+            ->assertSee('Ledger Stok')
+            ->assertSeeInOrder(['data-menu="master-barang"', 'data-menu="barang-masuk"'], false);
     }
 }

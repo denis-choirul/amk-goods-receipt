@@ -13,8 +13,8 @@
     <body class="min-h-screen bg-slate-50 font-sans text-slate-900">
         <main class="mx-auto max-w-6xl px-4 py-8">
             <nav aria-label="Menu utama" class="mb-6 flex gap-6 border-b border-slate-200">
-                <a href="#barang-masuk" data-menu="barang-masuk" class="border-b-2 border-transparent px-1 py-2 font-medium text-slate-600 hover:text-slate-900 aria-[current=page]:border-blue-700 aria-[current=page]:text-blue-700">Barang Masuk</a>
                 <a href="#master-barang" data-menu="master-barang" class="border-b-2 border-transparent px-1 py-2 font-medium text-slate-600 hover:text-slate-900 aria-[current=page]:border-blue-700 aria-[current=page]:text-blue-700">Master Barang</a>
+                <a href="#barang-masuk" data-menu="barang-masuk" class="border-b-2 border-transparent px-1 py-2 font-medium text-slate-600 hover:text-slate-900 aria-[current=page]:border-blue-700 aria-[current=page]:text-blue-700">Barang Masuk</a>
             </nav>
 
             <div id="notification" role="status" aria-live="polite" class="sticky top-2 z-10 mt-4"></div>
