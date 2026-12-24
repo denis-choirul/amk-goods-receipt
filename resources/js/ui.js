@@ -115,7 +115,7 @@ export function statusCell(status, className) {
 export function productCell(id, text, className) {
     const link = document.createElement('a');
     link.href = `#barang-${id}`;
-    link.className = 'font-medium text-blue-700 hover:underline';
+    link.className = 'font-medium text-brand hover:underline';
     link.textContent = text;
 
     const td = cell('', className);

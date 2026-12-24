@@ -5,18 +5,27 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>Barang Masuk</title>
+        <title>AMK Goods Receipt</title>
+        <link rel="icon" href="{{ asset('favicon.ico') }}">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="has-[dialog[open]]:overflow-hidden min-h-screen bg-slate-50 font-sans text-slate-900">
-        <main class="mx-auto max-w-6xl px-4 py-8">
-            <nav aria-label="Menu utama" class="mb-6 flex gap-6 border-b border-slate-200">
-                <a href="#master-barang" data-menu="master-barang" class="border-b-2 border-transparent px-1 py-2 font-medium text-slate-600 hover:text-slate-900 aria-[current=page]:border-blue-700 aria-[current=page]:text-blue-700">Master Barang</a>
-                <a href="#barang-masuk" data-menu="barang-masuk" class="border-b-2 border-transparent px-1 py-2 font-medium text-slate-600 hover:text-slate-900 aria-[current=page]:border-blue-700 aria-[current=page]:text-blue-700">Barang Masuk</a>
-            </nav>
+        <header class="border-b border-slate-200 bg-white">
+            <div class="mx-auto flex max-w-6xl items-center gap-5 px-4 sm:gap-10">
+                <a href="#barang-masuk" class="shrink-0">
+                    <img src="{{ asset('images/logo.png') }}" alt="AMK Goods Receipt" width="480" height="232" class="h-9 w-auto sm:h-10">
+                </a>
+                <nav aria-label="Menu utama" class="-mb-px flex gap-3 text-sm whitespace-nowrap sm:gap-6 sm:text-base">
+                    <a href="#master-barang" data-menu="master-barang" class="border-b-2 border-transparent px-1 py-5 font-medium text-slate-600 hover:text-slate-900 aria-[current=page]:border-brand aria-[current=page]:text-brand">Master Barang</a>
+                    <a href="#barang-masuk" data-menu="barang-masuk" class="border-b-2 border-transparent px-1 py-5 font-medium text-slate-600 hover:text-slate-900 aria-[current=page]:border-brand aria-[current=page]:text-brand">Barang Masuk</a>
+                </nav>
+            </div>
+        </header>
 
+        <main class="mx-auto max-w-6xl px-4 py-6">
             <div id="notification" role="status" aria-live="polite" class="sticky top-2 z-10 mt-4"></div>
 
             <div data-section="barang-masuk" class="mt-4">
@@ -25,7 +34,7 @@
                         <h1 class="text-2xl font-semibold">Barang Masuk</h1>
                         <p class="mt-1 text-sm text-slate-600">Klik transaksi untuk melihat detail atau membatalkannya.</p>
                     </div>
-                    <button id="open-receipt-form" type="button" class="rounded-md bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800">+ Catat Barang Masuk</button>
+                    <button id="open-receipt-form" type="button" class="rounded-md bg-brand px-4 py-2 font-medium text-white hover:bg-brand-dark">+ Catat Barang Masuk</button>
                 </div>
 
                 <section class="mt-6 rounded-lg border border-slate-200 bg-white p-5">
@@ -60,7 +69,7 @@
                         <h1 class="text-2xl font-semibold">Master Barang</h1>
                         <p class="mt-1 text-sm text-slate-600">Klik barang untuk melihat detail dan ledger. Stok hanya berubah lewat Barang Masuk.</p>
                     </div>
-                    <button id="open-product-form" type="button" class="rounded-md bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800">+ Tambah Barang</button>
+                    <button id="open-product-form" type="button" class="rounded-md bg-brand px-4 py-2 font-medium text-white hover:bg-brand-dark">+ Tambah Barang</button>
                 </div>
 
                 <section class="mt-6 rounded-lg border border-slate-200 bg-white p-5">
@@ -84,7 +93,7 @@
             </div>
 
             <div data-section="detail-barang" class="mt-4" hidden>
-                <a href="#master-barang" class="text-sm font-medium text-blue-700 hover:underline">&larr; Master Barang</a>
+                <a href="#master-barang" class="text-sm font-medium text-brand hover:underline">&larr; Master Barang</a>
                 <div class="mt-2 flex flex-wrap items-center gap-3">
                     <h1 id="detail-title" class="min-w-0 text-2xl font-semibold break-words"></h1>
                     <span id="detail-stock-info"></span>
@@ -169,7 +178,7 @@
                                 <span class="text-right">Stok nanti</span>
                             </div>
                             <div id="items" class="divide-y divide-slate-100"></div>
-                            <button id="add-item" type="button" class="mt-2 text-sm font-medium text-blue-700 hover:underline disabled:cursor-not-allowed disabled:opacity-50">+ Tambah barang</button>
+                            <button id="add-item" type="button" class="mt-2 text-sm font-medium text-brand hover:underline disabled:cursor-not-allowed disabled:opacity-50">+ Tambah barang</button>
                         </div>
                     </div>
 
@@ -179,7 +188,7 @@
                             <p id="receipt-summary" class="text-sm text-slate-600"></p>
                             <div class="flex gap-3">
                                 <button id="clear-receipt-form" type="button" class="rounded-md border border-slate-300 px-4 py-2 hover:bg-slate-50 disabled:opacity-50">Kosongkan</button>
-                                <button id="submit-button" type="submit" class="rounded-md bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60">Simpan</button>
+                                <button id="submit-button" type="submit" class="rounded-md bg-brand px-4 py-2 font-medium text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60">Simpan</button>
                             </div>
                         </div>
                     </div>
@@ -253,7 +262,7 @@
                         <div data-notification role="status" aria-live="polite"></div>
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <button id="delete-product" type="button" hidden class="rounded-md border border-red-300 px-4 py-2 font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">Hapus barang</button>
-                            <button type="submit" class="ml-auto rounded-md bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60">Simpan</button>
+                            <button type="submit" class="ml-auto rounded-md bg-brand px-4 py-2 font-medium text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60">Simpan</button>
                         </div>
                     </div>
                 </fieldset>

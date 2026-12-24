@@ -36,7 +36,7 @@ function receiptRow(receipt) {
             : `${numberFormat.format(first.stock_before)} \u2192 ${numberFormat.format(first.stock_after)}`;
 
     const actionTd = cell('', 'py-3 whitespace-nowrap');
-    actionTd.append(actionButton('Detail', 'text-blue-700', () => openReceiptDetail(receipt)));
+    actionTd.append(actionButton('Detail', 'text-brand', () => openReceiptDetail(receipt)));
 
     const tr = row(
         cell(dateFormat.format(new Date(receipt.created_at)), 'py-3 pr-4 whitespace-nowrap'),

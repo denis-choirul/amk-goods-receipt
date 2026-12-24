@@ -1,3 +1,5 @@
+<img src="public/images/logo.png" alt="Logo AMK Goods Receipt" width="200">
+
 # Goods Receipt
 
 Modul mini pencatatan barang masuk dengan standar dasar ERP: stok bertambah secara atomik, input divalidasi ketat, dan setiap perubahan stok meninggalkan jejak audit.

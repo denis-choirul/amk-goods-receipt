@@ -58,7 +58,7 @@ export function renderMasterProducts(products) {
         );
 
         const actions = cell('', 'py-3 whitespace-nowrap');
-        actions.append(actionButton('Ubah', 'text-blue-700', () => openForm(product)));
+        actions.append(actionButton('Ubah', 'text-brand', () => openForm(product)));
 
         const tr = row(
             productCell(product.id, product.sku, 'py-3 pr-4 min-w-28 max-w-48 break-words'),
