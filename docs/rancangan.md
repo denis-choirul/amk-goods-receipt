@@ -18,6 +18,7 @@ Spesifikasi modul barang masuk. Aturan kerja, aturan data, dan aturan UI ada di 
 | RWT-01 | Riwayat, terbaru di atas | Wajib |
 | RWT-02 | Stok dan riwayat diperbarui tanpa reload | Wajib |
 | RWT-03 | Pagination riwayat, 10 transaksi per halaman | Tambahan |
+| RWT-04 | Detail transaksi di pop-up: semua barang, stok sebelum dan sesudah, catatan, tombol void | Tambahan |
 | GRN-06 | Nomor referensi unik | Stretch |
 | VOD-01 | Void transaksi | Stretch |
 | VOD-02 | Tolak void yang tidak sah | Stretch |

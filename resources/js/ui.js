@@ -30,7 +30,16 @@ export function notify(type, message) {
     const box = document.createElement('p');
     box.className = `rounded-md border px-4 py-3 text-sm ${colors[type]}`;
     box.textContent = message;
-    $('notification').replaceChildren(box);
+    // Halaman di belakang pop-up tidak bisa dibaca, jadi pesannya tampil di dalam pop-up.
+    const target = document.querySelector('dialog[open] [data-notification]') ?? $('notification');
+    target.replaceChildren(box);
+}
+
+// Buka pop-up tanpa pesan lama dari pemakaian sebelumnya.
+export function openDialog(dialog) {
+    dialog.querySelector('[data-notification]').replaceChildren();
+    $('notification').replaceChildren();
+    dialog.showModal();
 }
 
 export function notifyFailure(error) {
@@ -79,9 +88,13 @@ export function badge(text, color) {
     return span;
 }
 
-export function statusCell(status) {
-    const td = cell('');
-    td.append(badge(status, status === 'POSTED' ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-700'));
+export function statusBadge(status) {
+    return badge(status, status === 'POSTED' ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-700');
+}
+
+export function statusCell(status, className) {
+    const td = cell('', className);
+    td.append(statusBadge(status));
 
     return td;
 }
@@ -149,8 +162,7 @@ export function handleSubmit(form, fieldNames, { validate, save, onSaved, onErro
         setSaving(form, true);
 
         try {
-            await save(input);
-            await onSaved();
+            await onSaved(await save(input));
         } catch (error) {
             // Aktifkan form dulu supaya input yang salah bisa menerima fokus.
             setSaving(form, false);
