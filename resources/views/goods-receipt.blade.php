@@ -84,9 +84,9 @@
                         </table>
                     </div>
                     <nav aria-label="Halaman riwayat" class="mt-4 flex items-center justify-between gap-3 text-sm">
-                        <button id="previous-page" type="button" disabled class="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">Sebelumnya</button>
-                        <span id="page-info"></span>
-                        <button id="next-page" type="button" disabled class="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">Berikutnya</button>
+                        <button id="receipts-previous" type="button" disabled class="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">Sebelumnya</button>
+                        <span id="receipts-page"></span>
+                        <button id="receipts-next" type="button" disabled class="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">Berikutnya</button>
                     </nav>
                 </section>
             </div>
@@ -136,6 +136,61 @@
                                 <tbody id="master-products" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
+                    </section>
+                </div>
+            </div>
+
+            <div data-section="detail-barang" class="mt-4" hidden>
+                <a href="#master-barang" class="text-sm font-medium text-blue-700 hover:underline">&larr; Master Barang</a>
+                <div class="mt-2 flex flex-wrap items-center gap-3">
+                    <h1 id="detail-title" class="min-w-0 text-2xl font-semibold break-words"></h1>
+                    <span id="detail-stock-info"></span>
+                </div>
+
+                <div id="detail-content" hidden>
+                    <dl class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                        <div class="rounded-lg border border-slate-200 bg-white p-4">
+                            <dt class="text-sm text-slate-600">Stok awal</dt>
+                            <dd id="detail-opening" class="mt-1 text-xl font-semibold tabular-nums"></dd>
+                        </div>
+                        <div class="rounded-lg border border-slate-200 bg-white p-4">
+                            <dt class="text-sm text-slate-600">Barang masuk</dt>
+                            <dd id="detail-posted" class="mt-1 text-xl font-semibold tabular-nums"></dd>
+                        </div>
+                        <div class="rounded-lg border border-slate-200 bg-white p-4">
+                            <dt class="text-sm text-slate-600">Stok saat ini</dt>
+                            <dd id="detail-stock" class="mt-1 text-xl font-semibold tabular-nums"></dd>
+                        </div>
+                        <div class="rounded-lg border border-slate-200 bg-white p-4">
+                            <dt class="text-sm text-slate-600">Dibatalkan (void)</dt>
+                            <dd id="detail-void" class="mt-1 text-xl font-semibold tabular-nums"></dd>
+                        </div>
+                    </dl>
+                    <p class="mt-2 text-sm text-slate-600">Stok awal + barang masuk = stok saat ini. Jumlah yang dibatalkan tidak ikut dihitung.</p>
+
+                    <section class="mt-6 rounded-lg border border-slate-200 bg-white p-5">
+                        <h2 class="text-lg font-semibold">Ledger Stok</h2>
+                        <div class="mt-4 overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="border-b border-slate-200 whitespace-nowrap text-slate-600">
+                                    <tr>
+                                        <th class="py-2 pr-4 font-medium">Waktu</th>
+                                        <th class="py-2 pr-4 font-medium">Nomor referensi</th>
+                                        <th class="py-2 pr-4 text-right font-medium">Jumlah masuk</th>
+                                        <th class="py-2 pr-4 text-right font-medium">Stok sebelum</th>
+                                        <th class="py-2 pr-4 text-right font-medium">Stok sesudah</th>
+                                        <th class="py-2 pr-4 font-medium">Catatan</th>
+                                        <th class="py-2 pr-4 font-medium">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ledger" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                        <nav aria-label="Halaman ledger" class="mt-4 flex items-center justify-between gap-3 text-sm">
+                            <button id="ledger-previous" type="button" disabled class="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">Sebelumnya</button>
+                            <span id="ledger-page"></span>
+                            <button id="ledger-next" type="button" disabled class="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">Berikutnya</button>
+                        </nav>
                     </section>
                 </div>
             </div>

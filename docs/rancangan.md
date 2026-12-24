@@ -9,6 +9,7 @@ Spesifikasi modul barang masuk. Aturan kerja, aturan data, dan aturan UI ada di 
 | BRG-01 | Daftar barang: SKU, nama, stok | Wajib |
 | BRG-02 | Seeder barang awal | Wajib |
 | BRG-03 | Menu Master Barang: tambah, ubah, hapus, info stok | Tambahan |
+| BRG-04 | Halaman detail barang: ringkasan stok dan ledger per barang | Tambahan |
 | GRN-01 | Form barang masuk | Wajib |
 | GRN-02 | Validasi frontend dan backend | Wajib |
 | GRN-03 | Simpan atomik | Wajib |
@@ -63,6 +64,8 @@ Semua di `routes/web.php`, sehingga CSRF tetap aktif.
 | GET | `/` | Halaman utama | 200 |
 | GET | `/products` | Daftar barang dan stok | 200 |
 | POST | `/products` | Tambah barang, stok awal selalu 0 | 201, 422 jika input salah |
+| GET | `/products/{id}` | Detail barang dan ringkasan stok | 200, 404 |
+| GET | `/products/{id}/ledger` | Ledger barang, terbaru di atas, 10 per halaman | 200, 404 |
 | PUT | `/products/{id}` | Ubah SKU dan nama | 200, 404, 422 |
 | DELETE | `/products/{id}` | Hapus barang | 204, 404, 409 jika punya riwayat |
 | GET | `/receipts` | Riwayat, terbaru di atas | 200 |
@@ -108,6 +111,7 @@ Input `POST /receipts`: `items` (1 sampai 50 baris berisi `product_id` yang haru
 
 ## Alasan keputusan
 
+- **Stok awal di detail barang dihitung, bukan disimpan:** stok saat ini dikurangi semua penerimaan `POSTED`. Ini benar selama stok hanya berubah lewat `GoodsReceiptService`.
 - **Stok tidak bisa diisi di Master Barang:** stok hanya berubah lewat `GoodsReceiptService`, sehingga setiap perubahan punya riwayat.
 - **Barang dengan riwayat tidak bisa dihapus:** jejak transaksi harus tetap utuh, termasuk yang sudah `VOID`.
 - **Transaction:** stok dan riwayat harus berhasil atau batal bersama.

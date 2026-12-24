@@ -1,6 +1,7 @@
 export const $ = (id) => document.getElementById(id);
 
 export const numberFormat = new Intl.NumberFormat('id-ID');
+export const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 
 export async function request(url, options = {}) {
     const response = await fetch(url, {
@@ -76,6 +77,32 @@ export function badge(text, color) {
     span.textContent = text;
 
     return span;
+}
+
+export function statusCell(status) {
+    const td = cell('');
+    td.append(badge(status, status === 'POSTED' ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-700'));
+
+    return td;
+}
+
+// Sel berisi tautan ke halaman detail barang.
+export function productCell(id, text, className) {
+    const link = document.createElement('a');
+    link.href = `#barang-${id}`;
+    link.className = 'font-medium text-blue-700 hover:underline';
+    link.textContent = text;
+
+    const td = cell('', className);
+    td.append(link);
+
+    return td;
+}
+
+export function renderPager(name, page) {
+    $(`${name}-page`).textContent = `Halaman ${page.current_page} dari ${page.last_page}`;
+    $(`${name}-previous`).disabled = page.current_page <= 1;
+    $(`${name}-next`).disabled = page.current_page >= page.last_page;
 }
 
 export function showErrors(fields, errors) {

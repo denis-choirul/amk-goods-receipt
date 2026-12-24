@@ -15,6 +15,7 @@ class PageTest extends TestCase
             ->assertSee('Form Barang Masuk')
             ->assertSee('Daftar Barang')
             ->assertSee('Riwayat Barang Masuk')
-            ->assertSee('Master Barang');
+            ->assertSee('Master Barang')
+            ->assertSee('Ledger Stok');
     }
 }

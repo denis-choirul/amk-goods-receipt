@@ -1,4 +1,4 @@
-import { $, actionButton, badge, cell, handleSubmit, notify, notifyFailure, numberFormat, request, row, showErrors } from './ui';
+import { $, actionButton, badge, cell, handleSubmit, notify, notifyFailure, numberFormat, productCell, request, row, showErrors } from './ui';
 
 const form = $('product-form');
 const fields = ['sku', 'name'];
@@ -35,7 +35,7 @@ export function renderMasterProducts(products) {
         );
 
         return row(
-            cell(product.sku, 'py-2 pr-4 min-w-28 max-w-48 break-words'),
+            productCell(product.id, product.sku, 'py-2 pr-4 min-w-28 max-w-48 break-words'),
             cell(product.name, 'py-2 pr-4 min-w-40 max-w-64 break-words'),
             cell(numberFormat.format(product.stock), 'py-2 pr-4 text-right tabular-nums'),
             stockInfo,

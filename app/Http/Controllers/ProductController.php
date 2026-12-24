@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SaveProductRequest;
+use App\Models\GoodsReceipt;
 use App\Models\Product;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
@@ -19,6 +20,36 @@ class ProductController extends Controller
     public function index(): JsonResponse
     {
         return response()->json(Product::orderBy('sku')->get(self::FIELDS));
+    }
+
+    public function show(int $id): JsonResponse
+    {
+        $qtyWithStatus = fn (string $status) => fn ($items) => $items->whereRelation('receipt', 'status', $status);
+
+        // Satu query, supaya stok dan jumlahnya berasal dari waktu yang sama.
+        $product = Product::select(self::FIELDS)
+            ->withSum(['receiptItems as posted_qty' => $qtyWithStatus(GoodsReceipt::POSTED)], 'qty')
+            ->withSum(['receiptItems as void_qty' => $qtyWithStatus(GoodsReceipt::VOID)], 'qty')
+            ->find($id) ?? abort(404, self::NOT_FOUND);
+
+        return response()->json([
+            ...$product->only(self::FIELDS),
+            'opening_stock' => $product->stock - (int) $product->posted_qty,
+            'posted_qty' => (int) $product->posted_qty,
+            'void_qty' => (int) $product->void_qty,
+        ]);
+    }
+
+    public function ledger(int $id): JsonResponse
+    {
+        $product = Product::find($id) ?? abort(404, self::NOT_FOUND);
+
+        return response()->json(
+            $product->receiptItems()
+                ->with('receipt:id,reference_no,note,status,voided_at,created_at')
+                ->orderByDesc('id')
+                ->paginate(10)
+        );
     }
 
     public function store(SaveProductRequest $request): JsonResponse

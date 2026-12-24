@@ -1,22 +1,28 @@
+import { closeProductDetail, openProductDetail } from './product-detail';
 import { initProducts, renderMasterProducts } from './products';
-import { $, actionButton, badge, cell, handleSubmit, notify, notifyFailure, numberFormat, request, row } from './ui';
+import {
+    $,
+    actionButton,
+    cell,
+    dateFormat,
+    handleSubmit,
+    notify,
+    notifyFailure,
+    numberFormat,
+    productCell,
+    renderPager,
+    request,
+    row,
+    statusCell,
+} from './ui';
 
 const form = $('receipt-form');
 const itemFields = ['product_id', 'qty'];
 const maxItems = 50;
 
-const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
-
 let products = [];
 let currentPage = 1;
 let lastRefresh = 0;
-
-function statusCell(status) {
-    const td = cell('');
-    td.append(badge(status, status === 'POSTED' ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-700'));
-
-    return td;
-}
 
 function actionCell(receipt) {
     const td = cell('', 'py-2 whitespace-nowrap');
@@ -98,7 +104,7 @@ function renderProducts() {
     $('products').replaceChildren(
         ...products.map((product) =>
             row(
-                cell(product.sku, 'py-2 pr-4 whitespace-nowrap'),
+                productCell(product.id, product.sku, 'py-2 pr-4 whitespace-nowrap'),
                 cell(product.name),
                 cell(numberFormat.format(product.stock), 'py-2 text-right tabular-nums'),
             ),
@@ -113,7 +119,7 @@ function renderReceipts(page) {
     const rows = page.data.flatMap((receipt) =>
         receipt.items.map((item, index) => {
             const itemCells = [
-                cell(`${item.product.sku} - ${item.product.name}`, 'py-2 pr-4 min-w-40'),
+                productCell(item.product.id, `${item.product.sku} - ${item.product.name}`, 'py-2 pr-4 min-w-40'),
                 cell(`+${numberFormat.format(item.qty)}`, numeric),
                 cell(numberFormat.format(item.stock_before), numeric),
                 cell(numberFormat.format(item.stock_after), numeric),
@@ -147,9 +153,7 @@ function renderReceipts(page) {
     }
 
     $('receipts').replaceChildren(...rows);
-    $('page-info').textContent = `Halaman ${page.current_page} dari ${page.last_page}`;
-    $('previous-page').disabled = page.current_page <= 1;
-    $('next-page').disabled = page.current_page >= page.last_page;
+    renderPager('receipts', page);
     currentPage = page.current_page;
 }
 
@@ -240,13 +244,22 @@ async function voidReceipt(receipt, button) {
 
 // Menu berpindah lewat hash, sehingga tombol kembali dan muat ulang tetap di menu yang sama.
 function showSection() {
-    const active = location.hash === '#master-barang' ? 'master-barang' : 'barang-masuk';
+    const productId = location.hash.match(/^#barang-(\d{1,18})$/)?.[1];
+    let active = location.hash === '#master-barang' ? 'master-barang' : 'barang-masuk';
+
+    if (productId) {
+        active = 'detail-barang';
+        openProductDetail(productId);
+    } else {
+        closeProductDetail();
+    }
 
     document.querySelectorAll('[data-section]').forEach((section) => {
         section.hidden = section.dataset.section !== active;
     });
     document.querySelectorAll('[data-menu]').forEach((link) => {
-        if (link.dataset.menu === active) {
+        // Detail barang adalah bagian dari menu Master Barang.
+        if (link.dataset.menu === (productId ? 'master-barang' : active)) {
             link.setAttribute('aria-current', 'page');
         } else {
             link.removeAttribute('aria-current');
@@ -268,8 +281,8 @@ async function openPage(page) {
     }
 }
 
-$('previous-page').addEventListener('click', () => openPage(currentPage - 1));
-$('next-page').addEventListener('click', () => openPage(currentPage + 1));
+$('receipts-previous').addEventListener('click', () => openPage(currentPage - 1));
+$('receipts-next').addEventListener('click', () => openPage(currentPage + 1));
 
 $('add-item').addEventListener('click', () => addItemRow().querySelector('select').focus());
 
