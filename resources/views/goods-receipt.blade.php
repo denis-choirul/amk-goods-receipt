@@ -21,30 +21,32 @@
                 <section class="min-w-0 rounded-lg border border-slate-200 bg-white p-5">
                     <h2 class="text-lg font-semibold">Form Barang Masuk</h2>
 
-                    <form id="receipt-form" class="mt-4 space-y-4" novalidate>
-                        <div>
-                            <label for="product_id" class="block text-sm font-medium">Barang</label>
-                            <select id="product_id" name="product_id" aria-describedby="product_id-error" class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 aria-invalid:border-red-500">
-                                <option value="">Pilih barang</option>
-                            </select>
-                            <p id="product_id-error" class="mt-1 text-sm text-red-700"></p>
-                        </div>
-                        <div>
-                            <label for="qty" class="block text-sm font-medium">Jumlah masuk</label>
-                            <input id="qty" name="qty" type="number" min="1" max="1000000" step="1" inputmode="numeric" aria-describedby="qty-error" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 aria-invalid:border-red-500">
-                            <p id="qty-error" class="mt-1 text-sm text-red-700"></p>
-                        </div>
-                        <div>
-                            <label for="reference_no" class="block text-sm font-medium">Nomor referensi <span class="font-normal text-slate-500">(opsional)</span></label>
-                            <input id="reference_no" name="reference_no" type="text" autocomplete="off" aria-describedby="reference_no-error" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 aria-invalid:border-red-500">
-                            <p id="reference_no-error" class="mt-1 text-sm text-red-700"></p>
-                        </div>
-                        <div>
-                            <label for="note" class="block text-sm font-medium">Catatan <span class="font-normal text-slate-500">(opsional)</span></label>
-                            <textarea id="note" name="note" rows="3" aria-describedby="note-error" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 aria-invalid:border-red-500"></textarea>
-                            <p id="note-error" class="mt-1 text-sm text-red-700"></p>
-                        </div>
-                        <button id="submit-button" type="submit" class="w-full rounded-md bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">Simpan</button>
+                    <form id="receipt-form" class="mt-4" novalidate>
+                        <fieldset id="receipt-fields" class="min-w-0 space-y-4">
+                            <div>
+                                <label for="product_id" class="block text-sm font-medium">Barang</label>
+                                <select id="product_id" name="product_id" aria-describedby="product_id-error" class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 aria-invalid:border-red-500">
+                                    <option value="">Pilih barang</option>
+                                </select>
+                                <p id="product_id-error" class="mt-1 text-sm text-red-700"></p>
+                            </div>
+                            <div>
+                                <label for="qty" class="block text-sm font-medium">Jumlah masuk</label>
+                                <input id="qty" name="qty" type="number" min="1" max="1000000" step="1" inputmode="numeric" aria-describedby="qty-error" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 aria-invalid:border-red-500">
+                                <p id="qty-error" class="mt-1 text-sm text-red-700"></p>
+                            </div>
+                            <div>
+                                <label for="reference_no" class="block text-sm font-medium">Nomor referensi <span class="font-normal text-slate-500">(opsional)</span></label>
+                                <input id="reference_no" name="reference_no" type="text" autocomplete="off" aria-describedby="reference_no-error" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 aria-invalid:border-red-500">
+                                <p id="reference_no-error" class="mt-1 text-sm text-red-700"></p>
+                            </div>
+                            <div>
+                                <label for="note" class="block text-sm font-medium">Catatan <span class="font-normal text-slate-500">(opsional)</span></label>
+                                <textarea id="note" name="note" rows="3" aria-describedby="note-error" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 aria-invalid:border-red-500"></textarea>
+                                <p id="note-error" class="mt-1 text-sm text-red-700"></p>
+                            </div>
+                            <button id="submit-button" type="submit" class="w-full rounded-md bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">Simpan</button>
+                        </fieldset>
                     </form>
                 </section>
 

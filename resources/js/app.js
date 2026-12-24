@@ -195,6 +195,12 @@ function validate(input) {
     return errors;
 }
 
+function setSaving(saving) {
+    $('receipt-fields').disabled = saving;
+    submitButton.disabled = saving;
+    submitButton.textContent = saving ? 'Menyimpan...' : 'Simpan';
+}
+
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (submitButton.disabled) {
@@ -205,11 +211,11 @@ form.addEventListener('submit', async (event) => {
     const errors = validate(input);
     showErrors(errors);
     if (Object.keys(errors).length > 0) {
+        notify('error', 'Data belum tersimpan. Periksa kembali isian form.');
         return;
     }
 
-    submitButton.disabled = true;
-    submitButton.textContent = 'Menyimpan...';
+    setSaving(true);
 
     try {
         await request('/receipts', { method: 'POST', body: JSON.stringify({ ...input, qty: Number(input.qty) }) });
@@ -217,6 +223,8 @@ form.addEventListener('submit', async (event) => {
         notify('success', 'Barang masuk berhasil dicatat.');
         await refreshAfterSave(1);
     } catch (error) {
+        // Aktifkan form dulu supaya input yang salah bisa menerima fokus.
+        setSaving(false);
         if (error.status === 422 && error.body?.errors) {
             showErrors(error.body.errors);
             notify('error', 'Data belum tersimpan. Periksa kembali isian form.');
@@ -224,8 +232,7 @@ form.addEventListener('submit', async (event) => {
             notifyFailure(error);
         }
     } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = 'Simpan';
+        setSaving(false);
     }
 });
 
@@ -264,4 +271,6 @@ async function openPage(page) {
 $('previous-page').addEventListener('click', () => openPage(currentPage - 1));
 $('next-page').addEventListener('click', () => openPage(currentPage + 1));
 
+// Firefox mempertahankan status nonaktif saat halaman dimuat ulang.
+setSaving(false);
 openPage(1);
