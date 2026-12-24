@@ -4,7 +4,7 @@ use App\Http\Controllers\GoodsReceiptController;
 use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome');
+Route::view('/', 'goods-receipt');
 
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/receipts', [GoodsReceiptController::class, 'index']);
