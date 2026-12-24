@@ -13,6 +13,7 @@ class PageTest extends TestCase
             ->assertSee('<meta name="csrf-token"', false)
             ->assertSee('Barang Masuk')
             ->assertSee('Stok Barang')
-            ->assertSee('Riwayat');
+            ->assertSee('Riwayat')
+            ->assertSee('Master Barang');
     }
 }

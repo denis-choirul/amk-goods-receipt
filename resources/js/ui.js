@@ -1,0 +1,135 @@
+export const $ = (id) => document.getElementById(id);
+
+export const numberFormat = new Intl.NumberFormat('id-ID');
+
+export async function request(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+        },
+    });
+    const body = await response.json().catch(() => null);
+
+    if (!response.ok) {
+        throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status, body });
+    }
+
+    return body;
+}
+
+export function notify(type, message) {
+    const colors = {
+        success: 'border-green-300 bg-green-50 text-green-900',
+        warning: 'border-amber-300 bg-amber-50 text-amber-900',
+        error: 'border-red-300 bg-red-50 text-red-900',
+    };
+    const box = document.createElement('p');
+    box.className = `rounded-md border px-4 py-3 text-sm ${colors[type]}`;
+    box.textContent = message;
+    $('notification').replaceChildren(box);
+}
+
+export function notifyFailure(error) {
+    if (error.status === 419) {
+        notify('error', 'Sesi berakhir. Muat ulang halaman lalu coba lagi.');
+    } else if (error.status >= 400 && error.status < 500) {
+        notify('error', 'Permintaan ditolak. Muat ulang halaman lalu coba lagi.');
+    } else {
+        notify('error', 'Gagal menghubungi server. Periksa riwayat sebelum mencoba lagi.');
+    }
+}
+
+export function cell(text, className = 'py-2 pr-4') {
+    const td = document.createElement('td');
+    td.className = className;
+    td.textContent = text;
+
+    return td;
+}
+
+export function row(...cells) {
+    const tr = document.createElement('tr');
+    tr.className = 'align-top';
+    tr.append(...cells);
+
+    return tr;
+}
+
+export function actionButton(text, className, onClick) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `font-medium hover:underline disabled:cursor-not-allowed disabled:opacity-50 ${className}`;
+    button.textContent = text;
+    button.addEventListener('click', () => onClick(button));
+
+    return button;
+}
+
+export function badge(text, color) {
+    const span = document.createElement('span');
+    span.className = `rounded-full px-2 py-0.5 text-xs font-medium ${color}`;
+    span.textContent = text;
+
+    return span;
+}
+
+export function showErrors(fields, errors) {
+    fields.forEach((field) => {
+        $(`${field}-error`).textContent = errors[field]?.[0] ?? '';
+        $(field).setAttribute('aria-invalid', String(Boolean(errors[field])));
+    });
+
+    const firstInvalid = fields.find((field) => errors[field]);
+    if (firstInvalid) {
+        $(firstInvalid).focus();
+    }
+}
+
+export function setSaving(form, saving) {
+    const button = form.querySelector('[type="submit"]');
+    form.querySelector('fieldset').disabled = saving;
+    button.disabled = saving;
+    button.textContent = saving ? 'Menyimpan...' : 'Simpan';
+}
+
+// Alur bersama semua form: validasi, kunci form selama request, lalu tampilkan hasilnya.
+export function handleSubmit(form, fields, { validate, save, onSaved, onError }) {
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (form.querySelector('[type="submit"]').disabled) {
+            return;
+        }
+
+        const input = Object.fromEntries(fields.map((field) => [field, $(field).value.trim()]));
+        const errors = validate(input);
+        showErrors(fields, errors);
+        if (Object.keys(errors).length > 0) {
+            notify('error', 'Data belum tersimpan. Periksa kembali isian form.');
+            return;
+        }
+
+        setSaving(form, true);
+
+        try {
+            await save(input);
+            await onSaved();
+        } catch (error) {
+            // Aktifkan form dulu supaya input yang salah bisa menerima fokus.
+            setSaving(form, false);
+            if (error.status === 422 && error.body?.errors) {
+                showErrors(fields, error.body.errors);
+                notify('error', 'Data belum tersimpan. Periksa kembali isian form.');
+            } else if (!(await onError?.(error))) {
+                notifyFailure(error);
+            }
+        } finally {
+            setSaving(form, false);
+        }
+    });
+
+    // Firefox mempertahankan status nonaktif saat halaman dimuat ulang.
+    setSaving(form, false);
+}

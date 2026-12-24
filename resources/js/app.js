@@ -1,79 +1,17 @@
-const $ = (id) => document.getElementById(id);
+import { initProducts, renderMasterProducts } from './products';
+import { $, actionButton, badge, cell, handleSubmit, notify, notifyFailure, numberFormat, request, row } from './ui';
 
 const form = $('receipt-form');
-const submitButton = $('submit-button');
 const fields = ['product_id', 'qty', 'reference_no', 'note'];
 
-const numberFormat = new Intl.NumberFormat('id-ID');
 const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 
 let currentPage = 1;
 let lastRefresh = 0;
 
-async function request(url, options = {}) {
-    const response = await fetch(url, {
-        ...options,
-        headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-        },
-    });
-    const body = await response.json().catch(() => null);
-
-    if (!response.ok) {
-        throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status, body });
-    }
-
-    return body;
-}
-
-function notify(type, message) {
-    const colors = {
-        success: 'border-green-300 bg-green-50 text-green-900',
-        warning: 'border-amber-300 bg-amber-50 text-amber-900',
-        error: 'border-red-300 bg-red-50 text-red-900',
-    };
-    const box = document.createElement('p');
-    box.className = `rounded-md border px-4 py-3 text-sm ${colors[type]}`;
-    box.textContent = message;
-    $('notification').replaceChildren(box);
-}
-
-function notifyFailure(error) {
-    if (error.status === 419) {
-        notify('error', 'Sesi berakhir. Muat ulang halaman lalu coba lagi.');
-    } else if (error.status >= 400 && error.status < 500) {
-        notify('error', 'Permintaan ditolak. Muat ulang halaman lalu coba lagi.');
-    } else {
-        notify('error', 'Gagal menghubungi server. Periksa riwayat sebelum mencoba lagi.');
-    }
-}
-
-function cell(text, className = 'py-2 pr-4') {
-    const td = document.createElement('td');
-    td.className = className;
-    td.textContent = text;
-
-    return td;
-}
-
-function row(...cells) {
-    const tr = document.createElement('tr');
-    tr.className = 'align-top';
-    tr.append(...cells);
-
-    return tr;
-}
-
 function statusCell(status) {
-    const badge = document.createElement('span');
-    const color = status === 'POSTED' ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-700';
-    badge.className = `rounded-full px-2 py-0.5 text-xs font-medium ${color}`;
-    badge.textContent = status;
-
     const td = cell('');
-    td.append(badge);
+    td.append(badge(status, status === 'POSTED' ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-700'));
 
     return td;
 }
@@ -82,12 +20,7 @@ function actionCell(receipt) {
     const td = cell('', 'py-2 whitespace-nowrap');
 
     if (receipt.status === 'POSTED') {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'font-medium text-red-700 hover:underline disabled:cursor-not-allowed disabled:opacity-50';
-        button.textContent = 'Batalkan (Void)';
-        button.addEventListener('click', () => voidReceipt(receipt, button));
-        td.append(button);
+        td.append(actionButton('Batalkan (Void)', 'text-red-700', (button) => voidReceipt(receipt, button)));
     }
 
     return td;
@@ -110,7 +43,7 @@ function renderProducts(products) {
         new Option('Pilih barang', ''),
         ...products.map((product) => new Option(`${product.sku} - ${product.name}`, product.id)),
     );
-    select.value = selected;
+    select.value = products.some((product) => String(product.id) === selected) ? selected : '';
 }
 
 function renderReceipts(page) {
@@ -151,6 +84,7 @@ async function refresh(page = currentPage) {
     // Abaikan respons lama jika sudah ada permintaan yang lebih baru.
     if (id === lastRefresh) {
         renderProducts(products);
+        renderMasterProducts(products);
         renderReceipts(receipts);
     }
 }
@@ -160,18 +94,6 @@ async function refreshAfterSave(page) {
         await refresh(page);
     } catch {
         notify('warning', 'Data tersimpan, tetapi daftar gagal diperbarui. Muat ulang halaman.');
-    }
-}
-
-function showErrors(errors) {
-    fields.forEach((field) => {
-        $(`${field}-error`).textContent = errors[field]?.[0] ?? '';
-        $(field).setAttribute('aria-invalid', String(Boolean(errors[field])));
-    });
-
-    const firstInvalid = fields.find((field) => errors[field]);
-    if (firstInvalid) {
-        $(firstInvalid).focus();
     }
 }
 
@@ -195,45 +117,15 @@ function validate(input) {
     return errors;
 }
 
-function setSaving(saving) {
-    $('receipt-fields').disabled = saving;
-    submitButton.disabled = saving;
-    submitButton.textContent = saving ? 'Menyimpan...' : 'Simpan';
-}
-
-form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (submitButton.disabled) {
-        return;
-    }
-
-    const input = Object.fromEntries(fields.map((field) => [field, $(field).value.trim()]));
-    const errors = validate(input);
-    showErrors(errors);
-    if (Object.keys(errors).length > 0) {
-        notify('error', 'Data belum tersimpan. Periksa kembali isian form.');
-        return;
-    }
-
-    setSaving(true);
-
-    try {
-        await request('/receipts', { method: 'POST', body: JSON.stringify({ ...input, qty: Number(input.qty) }) });
+handleSubmit(form, fields, {
+    validate,
+    save: (input) =>
+        request('/receipts', { method: 'POST', body: JSON.stringify({ ...input, qty: Number(input.qty) }) }),
+    onSaved: async () => {
         form.reset();
         notify('success', 'Barang masuk berhasil dicatat.');
         await refreshAfterSave(1);
-    } catch (error) {
-        // Aktifkan form dulu supaya input yang salah bisa menerima fokus.
-        setSaving(false);
-        if (error.status === 422 && error.body?.errors) {
-            showErrors(error.body.errors);
-            notify('error', 'Data belum tersimpan. Periksa kembali isian form.');
-        } else {
-            notifyFailure(error);
-        }
-    } finally {
-        setSaving(false);
-    }
+    },
 });
 
 async function voidReceipt(receipt, button) {
@@ -260,6 +152,28 @@ async function voidReceipt(receipt, button) {
     }
 }
 
+// Menu berpindah lewat hash, sehingga tombol kembali dan muat ulang tetap di menu yang sama.
+function showSection() {
+    const active = location.hash === '#master-barang' ? 'master-barang' : 'barang-masuk';
+
+    document.querySelectorAll('[data-section]').forEach((section) => {
+        section.hidden = section.dataset.section !== active;
+    });
+    document.querySelectorAll('[data-menu]').forEach((link) => {
+        if (link.dataset.menu === active) {
+            link.setAttribute('aria-current', 'page');
+        } else {
+            link.removeAttribute('aria-current');
+        }
+    });
+}
+
+window.addEventListener('hashchange', () => {
+    $('notification').replaceChildren();
+    showSection();
+    window.scrollTo(0, 0);
+});
+
 async function openPage(page) {
     try {
         await refresh(page);
@@ -271,6 +185,6 @@ async function openPage(page) {
 $('previous-page').addEventListener('click', () => openPage(currentPage - 1));
 $('next-page').addEventListener('click', () => openPage(currentPage + 1));
 
-// Firefox mempertahankan status nonaktif saat halaman dimuat ulang.
-setSaving(false);
+initProducts({ refresh, refreshAfterSave });
+showSection();
 openPage(1);

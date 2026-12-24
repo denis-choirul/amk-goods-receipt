@@ -8,6 +8,7 @@ Spesifikasi modul barang masuk. Aturan kerja, aturan data, dan aturan UI ada di 
 | --- | --- | --- |
 | BRG-01 | Daftar barang: SKU, nama, stok | Wajib |
 | BRG-02 | Seeder barang awal | Wajib |
+| BRG-03 | Menu Master Barang: tambah, ubah, hapus, info stok | Tambahan |
 | GRN-01 | Form barang masuk | Wajib |
 | GRN-02 | Validasi frontend dan backend | Wajib |
 | GRN-03 | Simpan atomik | Wajib |
@@ -60,6 +61,9 @@ Semua di `routes/web.php`, sehingga CSRF tetap aktif.
 | --- | --- | --- | --- |
 | GET | `/` | Halaman utama | 200 |
 | GET | `/products` | Daftar barang dan stok | 200 |
+| POST | `/products` | Tambah barang, stok awal selalu 0 | 201, 422 jika input salah |
+| PUT | `/products/{id}` | Ubah SKU dan nama | 200, 404, 422 |
+| DELETE | `/products/{id}` | Hapus barang | 204, 404, 409 jika punya riwayat |
 | GET | `/receipts` | Riwayat, terbaru di atas | 200 |
 | POST | `/receipts` | Catat barang masuk | 201, 422 jika input salah |
 | POST | `/receipts/{id}/void` | Batalkan transaksi | 200, 409 jika tidak boleh |
@@ -101,6 +105,8 @@ Input `POST /receipts`: `product_id` (harus ada), `qty` (integer 1 sampai 100000
 
 ## Alasan keputusan
 
+- **Stok tidak bisa diisi di Master Barang:** stok hanya berubah lewat `GoodsReceiptService`, sehingga setiap perubahan punya riwayat.
+- **Barang dengan riwayat tidak bisa dihapus:** jejak transaksi harus tetap utuh, termasuk yang sudah `VOID`.
 - **Transaction:** stok dan riwayat harus berhasil atau batal bersama.
 - **Lock sebelum baca:** tanpa lock, dua penerimaan +5 pada stok 10 bisa sama-sama menyimpan 15. Dengan lock, hasilnya 20.
 - **Dokumen dan item dipisah:** multi-item bisa ditambahkan tanpa mengubah skema.
