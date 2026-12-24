@@ -48,9 +48,9 @@ export function notifyFailure(error) {
     } else if (error.status >= 400 && error.status < 500) {
         notify('error', 'Permintaan ditolak. Muat ulang halaman lalu coba lagi.');
     } else if (error.status >= 500) {
-        notify('error', 'Terjadi kesalahan di server. Periksa riwayat sebelum mencoba lagi.');
+        notify('error', 'Terjadi kesalahan di server. Periksa daftar terbaru sebelum mencoba lagi.');
     } else {
-        notify('error', 'Gagal menghubungi server. Periksa riwayat sebelum mencoba lagi.');
+        notify('error', 'Gagal menghubungi server. Periksa daftar terbaru sebelum mencoba lagi.');
     }
 }
 
@@ -86,6 +86,18 @@ export function badge(text, color) {
     span.textContent = text;
 
     return span;
+}
+
+// Seluruh baris bisa diklik, kecuali tautan dan tombol di dalamnya.
+export function clickableRow(tr, highlighted, onClick) {
+    tr.classList.add('cursor-pointer', highlighted ? 'bg-green-50' : 'hover:bg-slate-50');
+    tr.addEventListener('click', (event) => {
+        if (!event.target.closest('a, button')) {
+            onClick();
+        }
+    });
+
+    return tr;
 }
 
 export function statusBadge(status) {

@@ -18,6 +18,8 @@ class PageTest extends TestCase
             ->assertSee('Daftar Barang')
             ->assertSee('Riwayat Barang Masuk')
             ->assertSee('Master Barang')
+            ->assertSee('id="open-product-form"', false)
+            ->assertSee('<dialog id="product-dialog"', false)
             ->assertSee('Ledger Stok')
             ->assertSeeInOrder(['data-menu="master-barang"', 'data-menu="barang-masuk"'], false);
     }

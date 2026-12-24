@@ -36,7 +36,7 @@ Bekerja langsung di branch `main` di folder ini sudah diizinkan. Jangan buat wor
 
 - Validasi di backend dan frontend: qty integer > 0, barang harus ada.
 - Satu halaman Blade dengan Tailwind CSS. JavaScript di `resources/js`, dengan `app.js` sebagai titik masuk, memakai `fetch` dengan CSRF token.
-- Menu Barang Masuk berisi riwayat selebar halaman. Form catat dan detail transaksi tampil sebagai pop-up (`<dialog>`). Menutup pop-up tidak menghapus isian form.
+- Setiap menu berisi daftar selebar halaman: barang di Master Barang, riwayat di Barang Masuk. Form dan detail transaksi tampil sebagai pop-up (`<dialog>`). Menutup pop-up tidak menghapus isian data baru.
 - Error validasi tampil di bawah input terkait.
 - Tombol simpan nonaktif dan bertuliskan "Menyimpan..." selama request berjalan.
 - Tampilkan notifikasi sukses atau gagal yang jelas. Kosongkan form hanya jika berhasil.

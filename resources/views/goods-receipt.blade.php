@@ -55,52 +55,32 @@
             </div>
 
             <div data-section="master-barang" class="mt-4" hidden>
-                <h1 class="text-2xl font-semibold">Master Barang</h1>
-                <p class="mt-1 text-sm text-slate-600">Kelola data barang. Stok hanya berubah lewat Barang Masuk.</p>
-
-                <div class="mt-4 grid items-start gap-6 lg:grid-cols-3">
-                    <section class="min-w-0 rounded-lg border border-slate-200 bg-white p-5">
-                        <h2 id="product-form-title" class="text-lg font-semibold">Tambah Barang</h2>
-
-                        <form id="product-form" class="mt-4" novalidate>
-                            <fieldset class="min-w-0 space-y-4">
-                                <div>
-                                    <label for="sku" class="block text-sm font-medium">SKU</label>
-                                    <input id="sku" name="sku" type="text" autocomplete="off" aria-describedby="sku-error" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 aria-invalid:border-red-500">
-                                    <p id="sku-error" class="mt-1 text-sm text-red-700"></p>
-                                </div>
-                                <div>
-                                    <label for="name" class="block text-sm font-medium">Nama barang</label>
-                                    <input id="name" name="name" type="text" autocomplete="off" aria-describedby="name-error" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 aria-invalid:border-red-500">
-                                    <p id="name-error" class="mt-1 text-sm text-red-700"></p>
-                                </div>
-                                <div class="flex gap-3">
-                                    <button type="submit" class="rounded-md bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60">Simpan</button>
-                                    <button id="cancel-edit" type="button" hidden class="rounded-md border border-slate-300 px-4 py-2 hover:bg-slate-50 disabled:opacity-50">Batal</button>
-                                </div>
-                            </fieldset>
-                        </form>
-                    </section>
-
-                    <section class="min-w-0 rounded-lg border border-slate-200 bg-white p-5 lg:col-span-2">
-                        <h2 class="text-lg font-semibold">Daftar Barang</h2>
-                        <p id="product-summary" class="mt-1 text-sm text-slate-600"></p>
-                        <div class="mt-4 overflow-x-auto">
-                            <table class="w-full text-left text-sm">
-                                <thead class="border-b border-slate-200 whitespace-nowrap text-slate-600">
-                                    <tr>
-                                        <th class="py-2 pr-4 font-medium">SKU</th>
-                                        <th class="py-2 pr-4 font-medium">Nama</th>
-                                        <th class="py-2 pr-4 text-right font-medium">Stok</th>
-                                        <th class="py-2 pr-4 font-medium">Info stok</th>
-                                        <th class="py-2 font-medium">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="master-products" class="divide-y divide-slate-100"></tbody>
-                            </table>
-                        </div>
-                    </section>
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-semibold">Master Barang</h1>
+                        <p class="mt-1 text-sm text-slate-600">Klik barang untuk melihat detail dan ledger. Stok hanya berubah lewat Barang Masuk.</p>
+                    </div>
+                    <button id="open-product-form" type="button" class="rounded-md bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800">+ Tambah Barang</button>
                 </div>
+
+                <section class="mt-6 rounded-lg border border-slate-200 bg-white p-5">
+                    <h2 class="text-lg font-semibold">Daftar Barang</h2>
+                    <p id="product-summary" class="mt-1 text-sm text-slate-600"></p>
+                    <div class="mt-4 overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="border-b border-slate-200 whitespace-nowrap text-slate-600">
+                                <tr>
+                                    <th class="py-2 pr-4 font-medium">SKU</th>
+                                    <th class="py-2 pr-4 font-medium">Nama</th>
+                                    <th class="py-2 pr-4 text-right font-medium">Stok</th>
+                                    <th class="py-2 pr-4 font-medium">Info stok</th>
+                                    <th class="py-2 font-medium">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="master-products" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </section>
             </div>
 
             <div data-section="detail-barang" class="mt-4" hidden>
@@ -245,6 +225,39 @@
                 <div data-notification role="status" aria-live="polite"></div>
                 <button id="void-receipt" type="button" class="rounded-md border border-red-300 px-4 py-2 font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">Batalkan (Void)</button>
             </div>
+        </dialog>
+
+        <dialog id="product-dialog" aria-labelledby="product-dialog-title" class="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-lg bg-white text-slate-900 shadow-xl backdrop:bg-slate-900/50">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-3">
+                <h2 id="product-dialog-title" class="min-w-0 text-lg font-semibold break-words">Tambah Barang</h2>
+                <form method="dialog"><button aria-label="Tutup" class="-mr-2 rounded-md px-3 py-1 text-2xl leading-none text-slate-600 hover:bg-slate-100">&times;</button></form>
+            </div>
+
+            <form id="product-form" novalidate>
+                <fieldset class="min-w-0">
+                    <div class="space-y-4 p-5">
+                        <div>
+                            <label for="sku" class="block text-sm font-medium">SKU</label>
+                            <input id="sku" name="sku" type="text" autocomplete="off" aria-describedby="sku-error" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 aria-invalid:border-red-500">
+                            <p id="sku-error" class="mt-1 text-sm text-red-700"></p>
+                        </div>
+                        <div>
+                            <label for="name" class="block text-sm font-medium">Nama barang</label>
+                            <input id="name" name="name" type="text" autocomplete="off" aria-describedby="name-error" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 aria-invalid:border-red-500">
+                            <p id="name-error" class="mt-1 text-sm text-red-700"></p>
+                        </div>
+                        <p id="product-stock-note" class="text-sm text-slate-600"></p>
+                    </div>
+
+                    <div class="sticky bottom-0 space-y-3 border-t border-slate-200 bg-white px-5 py-4">
+                        <div data-notification role="status" aria-live="polite"></div>
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <button id="delete-product" type="button" hidden class="rounded-md border border-red-300 px-4 py-2 font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">Hapus barang</button>
+                            <button type="submit" class="ml-auto rounded-md bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60">Simpan</button>
+                        </div>
+                    </div>
+                </fieldset>
+            </form>
         </dialog>
 
         <template id="item-template">

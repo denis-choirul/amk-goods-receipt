@@ -2,7 +2,20 @@ import { closeProductDetail, openProductDetail } from './product-detail';
 import { initProducts, renderMasterProducts } from './products';
 import { initReceiptDetail, openReceiptDetail } from './receipt-detail';
 import { initReceiptForm, setFormProducts } from './receipt-form';
-import { $, actionButton, cell, dateFormat, notify, numberFormat, productCell, renderPager, request, row, statusCell } from './ui';
+import {
+    $,
+    actionButton,
+    cell,
+    clickableRow,
+    dateFormat,
+    notify,
+    numberFormat,
+    productCell,
+    renderPager,
+    request,
+    row,
+    statusCell,
+} from './ui';
 
 let currentPage = 1;
 let lastRefresh = 0;
@@ -34,14 +47,8 @@ function receiptRow(receipt) {
         statusCell(receipt.status, 'py-3 pr-4'),
         actionTd,
     );
-    tr.classList.add('cursor-pointer', receipt.id === highlightedId ? 'bg-green-50' : 'hover:bg-slate-50');
-    tr.addEventListener('click', (event) => {
-        if (!event.target.closest('a, button')) {
-            openReceiptDetail(receipt);
-        }
-    });
 
-    return tr;
+    return clickableRow(tr, receipt.id === highlightedId, () => openReceiptDetail(receipt));
 }
 
 function renderReceipts(page) {
