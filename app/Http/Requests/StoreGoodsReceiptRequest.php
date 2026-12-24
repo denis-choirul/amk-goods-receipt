@@ -11,8 +11,9 @@ class StoreGoodsReceiptRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'product_id' => ['bail', 'required', 'integer', 'exists:products,id'],
-            'qty' => ['bail', 'required', 'integer', 'between:1,1000000'],
+            'items' => ['bail', 'required', 'array', 'list', 'max:50'],
+            'items.*.product_id' => ['bail', 'required', 'integer', 'distinct', 'exists:products,id'],
+            'items.*.qty' => ['bail', 'required', 'integer', 'between:1,1000000'],
             'reference_no' => ['bail', 'nullable', 'string', 'max:255', 'unique:goods_receipts'],
             'note' => ['bail', 'nullable', 'string', 'max:1000'],
         ];
@@ -21,8 +22,10 @@ class StoreGoodsReceiptRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'product_id.*' => 'Pilih barang yang tersedia.',
-            'qty.*' => 'Jumlah harus berupa bilangan bulat 1 sampai 1.000.000.',
+            'items.*' => 'Isi 1 sampai 50 barang.',
+            'items.*.product_id.distinct' => 'Barang yang sama tidak boleh dipilih dua kali.',
+            'items.*.product_id.*' => 'Pilih barang yang tersedia.',
+            'items.*.qty.*' => 'Jumlah harus berupa bilangan bulat 1 sampai 1.000.000.',
             'reference_no.string' => 'Nomor referensi harus berupa teks.',
             'reference_no.max' => 'Nomor referensi maksimal 255 karakter.',
             'reference_no.unique' => self::REFERENCE_USED,

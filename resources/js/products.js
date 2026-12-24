@@ -109,7 +109,7 @@ function validate(input) {
 export function initProducts(callbacks) {
     ({ refresh, refreshAfterSave } = callbacks);
 
-    handleSubmit(form, fields, {
+    handleSubmit(form, () => fields, {
         validate,
         save: (input) =>
             request(editingId ? `/products/${editingId}` : '/products', {

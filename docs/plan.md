@@ -170,4 +170,4 @@ Kondisi yang tidak disebut di skenario uji spec, tetapi paling mungkin mengenai 
 
 ---
 
-**Penutup:** jalankan `superpowers:verification-before-completion`, lalu satu review akhir untuk seluruh perubahan. Laporkan hasil apa adanya, termasuk yang tidak diuji. GRN-07 (multi-item) tidak dikerjakan karena tidak diminta.
+**Penutup:** jalankan `superpowers:verification-before-completion`, lalu satu review akhir untuk seluruh perubahan. Laporkan hasil apa adanya, termasuk yang tidak diuji. GRN-07 (multi-item) dan menu Master Barang ditambahkan setelah plan ini selesai, atas permintaan; lihat `docs/rancangan.md`.

@@ -91,7 +91,7 @@ export function showErrors(fields, errors) {
 }
 
 function notifyInvalid(errors) {
-    notify('error', `Data belum tersimpan. ${Object.values(errors).flat().join(' ')}`);
+    notify('error', `Data belum tersimpan. ${[...new Set(Object.values(errors).flat())].join(' ')}`);
 }
 
 export function setSaving(form, saving) {
@@ -102,13 +102,15 @@ export function setSaving(form, saving) {
 }
 
 // Alur bersama semua form: validasi, kunci form selama request, lalu tampilkan hasilnya.
-export function handleSubmit(form, fields, { validate, save, onSaved, onError }) {
+// `fieldNames` berupa fungsi karena jumlah input bisa berubah, misalnya baris barang.
+export function handleSubmit(form, fieldNames, { validate, save, onSaved, onError }) {
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (form.querySelector('[type="submit"]').disabled) {
             return;
         }
 
+        const fields = fieldNames();
         const input = Object.fromEntries(fields.map((field) => [field, $(field).value.trim()]));
         const errors = validate(input);
         showErrors(fields, errors);

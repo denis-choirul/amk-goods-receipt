@@ -43,12 +43,85 @@ class ReceiveGoodsTest extends TestCase
         $this->assertDatabaseHas('receipt_items', ['qty' => 5, 'stock_before' => 10, 'stock_after' => 15]);
     }
 
+    public function test_receives_multiple_items_in_one_receipt(): void
+    {
+        $other = Product::where('sku', 'SKU-002')->firstOrFail();
+
+        // Barang ber-id lebih besar dikirim dulu: urutan input dipertahankan.
+        $this->receive(['items' => [
+            ['product_id' => $other->id, 'qty' => 3],
+            ['product_id' => $this->product->id, 'qty' => 5],
+        ]])
+            ->assertCreated()
+            ->assertJsonCount(2, 'items')
+            ->assertJsonPath('items.0.product.sku', 'SKU-002')
+            ->assertJsonPath('items.0.stock_before', 25)
+            ->assertJsonPath('items.0.stock_after', 28)
+            ->assertJsonPath('items.1.product.sku', 'SKU-001')
+            ->assertJsonPath('items.1.stock_after', 15);
+
+        $this->assertSame(28, $other->fresh()->stock);
+        $this->assertSame(15, $this->product->fresh()->stock);
+        $this->assertDatabaseCount('goods_receipts', 1);
+    }
+
+    public function test_one_invalid_item_rejects_whole_receipt(): void
+    {
+        $other = Product::where('sku', 'SKU-002')->firstOrFail();
+
+        $this->receive(['items' => [
+            ['product_id' => $this->product->id, 'qty' => 5],
+            ['product_id' => $other->id, 'qty' => 0],
+        ]])->assertUnprocessable()->assertOnlyJsonValidationErrors('items.1.qty');
+
+        $this->assertState(stock: 10, receipts: 0);
+    }
+
+    public function test_rejects_same_product_twice(): void
+    {
+        $item = ['product_id' => $this->product->id, 'qty' => 5];
+
+        $this->receive(['items' => [$item, $item]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['items.1.product_id' => 'Barang yang sama tidak boleh dipilih dua kali.']);
+
+        $this->assertState(stock: 10, receipts: 0);
+    }
+
+    #[DataProvider('invalidItems')]
+    public function test_rejects_invalid_item_list(mixed $items): void
+    {
+        $this->receive(['items' => $items])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['items' => 'Isi 1 sampai 50 barang.']);
+    }
+
+    public static function invalidItems(): array
+    {
+        return [[null], [[]], ['teks'], [array_fill(0, 51, ['product_id' => 1, 'qty' => 1])]];
+    }
+
+    public function test_rolls_back_all_items_when_last_one_fails(): void
+    {
+        $other = Product::where('sku', 'SKU-002')->firstOrFail();
+        ReceiptItem::creating(function (ReceiptItem $item) use ($other) {
+            throw_if($item->product_id === $other->id, new RuntimeException('Gagal di item kedua'));
+        });
+
+        $this->receive(['items' => [
+            ['product_id' => $this->product->id, 'qty' => 5],
+            ['product_id' => $other->id, 'qty' => 3],
+        ]])->assertInternalServerError();
+
+        $this->assertState(stock: 10, receipts: 0);
+    }
+
     #[DataProvider('invalidQty')]
     public function test_rejects_invalid_qty(mixed $qty): void
     {
-        $this->receive(['qty' => $qty])
+        $this->receive(['items' => [['product_id' => $this->product->id, 'qty' => $qty]]])
             ->assertUnprocessable()
-            ->assertOnlyJsonValidationErrors(['qty' => 'Jumlah harus berupa bilangan bulat 1 sampai 1.000.000.']);
+            ->assertOnlyJsonValidationErrors(['items.0.qty' => 'Jumlah harus berupa bilangan bulat 1 sampai 1.000.000.']);
 
         $this->assertState(stock: 10, receipts: 0);
     }
@@ -61,9 +134,9 @@ class ReceiveGoodsTest extends TestCase
     #[DataProvider('missingProduct')]
     public function test_rejects_missing_product(mixed $productId): void
     {
-        $this->receive(['product_id' => $productId])
+        $this->receive(['items' => [['product_id' => $productId, 'qty' => 5]]])
             ->assertUnprocessable()
-            ->assertOnlyJsonValidationErrors(['product_id' => 'Pilih barang yang tersedia.']);
+            ->assertOnlyJsonValidationErrors(['items.0.product_id' => 'Pilih barang yang tersedia.']);
 
         $this->assertState(stock: 10, receipts: 0);
     }
@@ -140,9 +213,9 @@ class ReceiveGoodsTest extends TestCase
             }
         });
 
-        app(GoodsReceiptService::class)->receive($this->product->id, 5, null, null);
+        app(GoodsReceiptService::class)->receive([['product_id' => $this->product->id, 'qty' => 5]], null, null);
 
-        $this->assertStringContainsString('for update', $queries[0]);
+        $this->assertStringContainsString('order by "id" asc for update', $queries[0]);
     }
 
     public function test_lists_products_and_latest_receipts_first(): void
@@ -182,7 +255,7 @@ class ReceiveGoodsTest extends TestCase
 
     private function receive(array $input = []): TestResponse
     {
-        return $this->postJson('/receipts', $input + ['product_id' => $this->product->id, 'qty' => 5]);
+        return $this->postJson('/receipts', $input + ['items' => [['product_id' => $this->product->id, 'qty' => 5]]]);
     }
 
     private function assertState(int $stock, int $receipts): void

@@ -16,10 +16,11 @@ Spesifikasi modul barang masuk. Aturan kerja, aturan data, dan aturan UI ada di 
 | GRN-05 | Notifikasi sukses atau gagal | Wajib |
 | RWT-01 | Riwayat, terbaru di atas | Wajib |
 | RWT-02 | Stok dan riwayat diperbarui tanpa reload | Wajib |
+| RWT-03 | Pagination riwayat, 10 transaksi per halaman | Tambahan |
 | GRN-06 | Nomor referensi unik | Stretch |
 | VOD-01 | Void transaksi | Stretch |
 | VOD-02 | Tolak void yang tidak sah | Stretch |
-| GRN-07 | Multi-item di form | Stretch, hanya jika diminta |
+| GRN-07 | Multi-item di form | Stretch |
 
 ## Istilah
 
@@ -68,7 +69,9 @@ Semua di `routes/web.php`, sehingga CSRF tetap aktif.
 | POST | `/receipts` | Catat barang masuk | 201, 422 jika input salah |
 | POST | `/receipts/{id}/void` | Batalkan transaksi | 200, 409 jika tidak boleh |
 
-Input `POST /receipts`: `product_id` (harus ada), `qty` (integer 1 sampai 1000000), `reference_no` (opsional, unik), `note` (opsional).
+Riwayat dibagi 10 transaksi per halaman lewat `?page=N`.
+
+Input `POST /receipts`: `items` (1 sampai 50 baris berisi `product_id` yang harus ada dan tidak berulang, serta `qty` integer 1 sampai 1000000), `reference_no` (opsional, unik), `note` (opsional).
 
 ## Transaksi
 
@@ -81,10 +84,9 @@ Input `POST /receipts`: `product_id` (harus ada), `qty` (integer 1 sampai 100000
 
 **`receive()`**, dalam satu transaction:
 
-1. Kunci baris barang.
-2. Baca `stock_before`, hitung `stock_after`.
-3. Simpan dokumen `POSTED` dan item riwayat.
-4. Perbarui stok barang.
+1. Kunci semua barang, urut `id`.
+2. Simpan dokumen `POSTED`.
+3. Untuk setiap barang: baca `stock_before`, hitung `stock_after`, simpan item riwayat, perbarui stok.
 
 **`void()`**, dalam satu transaction:
 
@@ -100,6 +102,7 @@ Input `POST /receipts`: `product_id` (harus ada), `qty` (integer 1 sampai 100000
 | Gagal validasi | Qty 0, -3, atau 1.5 | 422, stok tetap 15, riwayat tidak bertambah |
 | Rollback | Pencatatan riwayat dibuat gagal | Stok tidak berubah |
 | Referensi sama | GRN-001 dikirim lagi | 422, stok tetap 15 |
+| Multi-item | Dua barang dalam satu dokumen, salah satunya tidak valid | 422, tidak ada stok yang berubah |
 | Void | Batalkan transaksi pertama | Stok 10, `VOID`, riwayat tetap ada |
 | Void kedua | Batalkan transaksi yang sama | 409, stok tetap 10 |
 
@@ -109,7 +112,7 @@ Input `POST /receipts`: `product_id` (harus ada), `qty` (integer 1 sampai 100000
 - **Barang dengan riwayat tidak bisa dihapus:** jejak transaksi harus tetap utuh, termasuk yang sudah `VOID`.
 - **Transaction:** stok dan riwayat harus berhasil atau batal bersama.
 - **Lock sebelum baca:** tanpa lock, dua penerimaan +5 pada stok 10 bisa sama-sama menyimpan 15. Dengan lock, hasilnya 20.
-- **Dokumen dan item dipisah:** multi-item bisa ditambahkan tanpa mengubah skema.
+- **Dokumen dan item dipisah:** multi-item ditambahkan tanpa mengubah skema.
 - **Constraint di database:** pertahanan terakhir jika ada bug di aplikasi.
 - **Void mengubah status:** sesuai soal, dan jejak transaksi tetap ada.
 - **Blade dan JavaScript biasa:** cukup untuk satu halaman.

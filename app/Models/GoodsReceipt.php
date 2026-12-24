@@ -22,6 +22,6 @@ class GoodsReceipt extends Model
 
     public function items(): HasMany
     {
-        return $this->hasMany(ReceiptItem::class, 'receipt_id');
+        return $this->hasMany(ReceiptItem::class, 'receipt_id')->orderBy('id');
     }
 }

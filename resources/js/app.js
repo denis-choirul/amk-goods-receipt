@@ -2,10 +2,12 @@ import { initProducts, renderMasterProducts } from './products';
 import { $, actionButton, badge, cell, handleSubmit, notify, notifyFailure, numberFormat, request, row } from './ui';
 
 const form = $('receipt-form');
-const fields = ['product_id', 'qty', 'reference_no', 'note'];
+const itemFields = ['product_id', 'qty'];
+const maxItems = 50;
 
 const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 
+let products = [];
 let currentPage = 1;
 let lastRefresh = 0;
 
@@ -26,7 +28,73 @@ function actionCell(receipt) {
     return td;
 }
 
-function renderProducts(products) {
+function fillProductOptions(select) {
+    const selected = select.value;
+    select.replaceChildren(
+        new Option('Pilih barang', ''),
+        ...products.map((product) => new Option(`${product.sku} - ${product.name}`, product.id)),
+    );
+    select.value = products.some((product) => String(product.id) === selected) ? selected : '';
+}
+
+// Id input mengikuti kunci error Laravel, misalnya "items.0.qty".
+function numberItemRows() {
+    const itemRows = [...$('items').children];
+
+    itemRows.forEach((itemRow, index) => {
+        itemFields.forEach((field) => {
+            const id = `items.${index}.${field}`;
+            const input = itemRow.querySelector(`[data-field="${field}"]`);
+            input.id = id;
+            input.setAttribute('aria-describedby', `${id}-error`);
+            itemRow.querySelector(`[data-label="${field}"]`).htmlFor = id;
+            itemRow.querySelector(`[data-error="${field}"]`).id = `${id}-error`;
+        });
+
+        const removeButton = itemRow.querySelector('[data-remove]');
+        removeButton.hidden = itemRows.length === 1;
+        removeButton.setAttribute('aria-label', `Hapus barang ke-${index + 1}`);
+    });
+
+    $('add-item').hidden = itemRows.length >= maxItems;
+}
+
+function addItemRow() {
+    const itemRow = $('item-template').content.firstElementChild.cloneNode(true);
+    fillProductOptions(itemRow.querySelector('[data-field="product_id"]'));
+    itemRow.querySelector('[data-remove]').addEventListener('click', () => {
+        itemRow.remove();
+        numberItemRows();
+        $('add-item').focus();
+    });
+    $('items').append(itemRow);
+    numberItemRows();
+
+    return itemRow;
+}
+
+function resetForm() {
+    form.reset();
+    $('items').replaceChildren();
+    addItemRow();
+}
+
+function receiptFields() {
+    const items = [...$('items').children].flatMap((_, index) =>
+        itemFields.map((field) => `items.${index}.${field}`),
+    );
+
+    return [...items, 'reference_no', 'note'];
+}
+
+function readItems(input) {
+    return [...$('items').children].map((_, index) => ({
+        product_id: input[`items.${index}.product_id`],
+        qty: Number(input[`items.${index}.qty`]),
+    }));
+}
+
+function renderProducts() {
     $('products').replaceChildren(
         ...products.map((product) =>
             row(
@@ -37,31 +105,39 @@ function renderProducts(products) {
         ),
     );
 
-    const select = $('product_id');
-    const selected = select.value;
-    select.replaceChildren(
-        new Option('Pilih barang', ''),
-        ...products.map((product) => new Option(`${product.sku} - ${product.name}`, product.id)),
-    );
-    select.value = products.some((product) => String(product.id) === selected) ? selected : '';
+    form.querySelectorAll('[data-field="product_id"]').forEach(fillProductOptions);
 }
 
 function renderReceipts(page) {
     const numeric = 'py-2 pr-4 text-right tabular-nums';
     const rows = page.data.flatMap((receipt) =>
-        receipt.items.map((item) =>
-            row(
-                cell(dateFormat.format(new Date(receipt.created_at)), 'py-2 pr-4 whitespace-nowrap'),
-                cell(receipt.reference_no ?? '-', 'py-2 pr-4 max-w-48 break-words'),
+        receipt.items.map((item, index) => {
+            const itemCells = [
                 cell(`${item.product.sku} - ${item.product.name}`, 'py-2 pr-4 min-w-40'),
                 cell(`+${numberFormat.format(item.qty)}`, numeric),
                 cell(numberFormat.format(item.stock_before), numeric),
                 cell(numberFormat.format(item.stock_after), numeric),
-                cell(receipt.note ?? '-', 'py-2 pr-4 max-w-64 break-words whitespace-pre-line'),
-                statusCell(receipt.status),
-                actionCell(receipt),
-            ),
-        ),
+            ];
+            if (index > 0) {
+                return row(...itemCells);
+            }
+
+            // Data dokumen cukup tampil sekali, membentang di semua baris barangnya.
+            const span = (td) => {
+                td.rowSpan = receipt.items.length;
+
+                return td;
+            };
+
+            return row(
+                span(cell(dateFormat.format(new Date(receipt.created_at)), 'py-2 pr-4 whitespace-nowrap')),
+                span(cell(receipt.reference_no ?? '-', 'py-2 pr-4 max-w-48 break-words')),
+                ...itemCells,
+                span(cell(receipt.note ?? '-', 'py-2 pr-4 max-w-64 break-words whitespace-pre-line')),
+                span(statusCell(receipt.status)),
+                span(actionCell(receipt)),
+            );
+        }),
     );
 
     if (rows.length === 0) {
@@ -79,11 +155,12 @@ function renderReceipts(page) {
 
 async function refresh(page = currentPage) {
     const id = ++lastRefresh;
-    const [products, receipts] = await Promise.all([request('/products'), request(`/receipts?page=${page}`)]);
+    const [latestProducts, receipts] = await Promise.all([request('/products'), request(`/receipts?page=${page}`)]);
 
     // Abaikan respons lama jika sudah ada permintaan yang lebih baru.
     if (id === lastRefresh) {
-        renderProducts(products);
+        products = latestProducts;
+        renderProducts();
         renderMasterProducts(products);
         renderReceipts(receipts);
     }
@@ -99,14 +176,20 @@ async function refreshAfterSave(page) {
 
 function validate(input) {
     const errors = {};
-    const qty = Number(input.qty);
+    const chosen = new Set();
 
-    if (!input.product_id) {
-        errors.product_id = ['Pilih barang yang tersedia.'];
-    }
-    if (!Number.isInteger(qty) || qty < 1 || qty > 1000000) {
-        errors.qty = ['Jumlah harus berupa bilangan bulat 1 sampai 1.000.000.'];
-    }
+    readItems(input).forEach(({ product_id: productId, qty }, index) => {
+        if (!productId) {
+            errors[`items.${index}.product_id`] = ['Pilih barang yang tersedia.'];
+        } else if (chosen.has(productId)) {
+            errors[`items.${index}.product_id`] = ['Barang yang sama tidak boleh dipilih dua kali.'];
+        }
+        chosen.add(productId);
+
+        if (!Number.isInteger(qty) || qty < 1 || qty > 1000000) {
+            errors[`items.${index}.qty`] = ['Jumlah harus berupa bilangan bulat 1 sampai 1.000.000.'];
+        }
+    });
     if (input.reference_no.length > 255) {
         errors.reference_no = ['Nomor referensi maksimal 255 karakter.'];
     }
@@ -117,12 +200,15 @@ function validate(input) {
     return errors;
 }
 
-handleSubmit(form, fields, {
+handleSubmit(form, receiptFields, {
     validate,
     save: (input) =>
-        request('/receipts', { method: 'POST', body: JSON.stringify({ ...input, qty: Number(input.qty) }) }),
+        request('/receipts', {
+            method: 'POST',
+            body: JSON.stringify({ items: readItems(input), reference_no: input.reference_no, note: input.note }),
+        }),
     onSaved: async () => {
-        form.reset();
+        resetForm();
         notify('success', 'Barang masuk berhasil dicatat.');
         await refreshAfterSave(1);
     },
@@ -185,6 +271,9 @@ async function openPage(page) {
 $('previous-page').addEventListener('click', () => openPage(currentPage - 1));
 $('next-page').addEventListener('click', () => openPage(currentPage + 1));
 
+$('add-item').addEventListener('click', () => addItemRow().querySelector('select').focus());
+
+resetForm();
 initProducts({ refresh, refreshAfterSave });
 showSection();
 openPage(1);

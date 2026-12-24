@@ -29,18 +29,8 @@
 
                         <form id="receipt-form" class="mt-4" novalidate>
                             <fieldset class="min-w-0 space-y-4">
-                                <div>
-                                    <label for="product_id" class="block text-sm font-medium">Barang</label>
-                                    <select id="product_id" name="product_id" aria-describedby="product_id-error" class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 aria-invalid:border-red-500">
-                                        <option value="">Pilih barang</option>
-                                    </select>
-                                    <p id="product_id-error" class="mt-1 text-sm text-red-700"></p>
-                                </div>
-                                <div>
-                                    <label for="qty" class="block text-sm font-medium">Jumlah masuk</label>
-                                    <input id="qty" name="qty" type="number" min="1" max="1000000" step="1" inputmode="numeric" aria-describedby="qty-error" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 aria-invalid:border-red-500">
-                                    <p id="qty-error" class="mt-1 text-sm text-red-700"></p>
-                                </div>
+                                <div id="items" class="space-y-3"></div>
+                                <button id="add-item" type="button" class="text-sm font-medium text-blue-700 hover:underline disabled:cursor-not-allowed disabled:opacity-50">+ Tambah barang</button>
                                 <div>
                                     <label for="reference_no" class="block text-sm font-medium">Nomor referensi <span class="font-normal text-slate-500">(opsional)</span></label>
                                     <input id="reference_no" name="reference_no" type="text" autocomplete="off" aria-describedby="reference_no-error" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 aria-invalid:border-red-500">
@@ -150,5 +140,21 @@
                 </div>
             </div>
         </main>
+
+        <template id="item-template">
+            <div class="grid gap-3 rounded-md border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_9rem]">
+                <div>
+                    <label data-label="product_id" class="block text-sm font-medium">Barang</label>
+                    <select data-field="product_id" class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 aria-invalid:border-red-500"></select>
+                    <p data-error="product_id" class="mt-1 text-sm text-red-700"></p>
+                </div>
+                <div>
+                    <label data-label="qty" class="block text-sm font-medium">Jumlah masuk</label>
+                    <input data-field="qty" type="number" min="1" max="1000000" step="1" inputmode="numeric" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 aria-invalid:border-red-500">
+                    <p data-error="qty" class="mt-1 text-sm text-red-700"></p>
+                </div>
+                <button data-remove type="button" class="justify-self-start text-sm font-medium text-red-700 hover:underline disabled:opacity-50 sm:col-span-2">Hapus barang</button>
+            </div>
+        </template>
     </body>
 </html>

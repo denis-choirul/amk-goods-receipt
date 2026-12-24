@@ -22,8 +22,7 @@ class GoodsReceiptController extends Controller
     {
         try {
             $receipt = $service->receive(
-                $request->integer('product_id'),
-                $request->integer('qty'),
+                $request->validated('items'),
                 $request->validated('reference_no'),
                 $request->validated('note'),
             );

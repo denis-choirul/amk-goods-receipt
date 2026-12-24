@@ -24,7 +24,7 @@ class VoidReceiptTest extends TestCase
 
         $this->seed();
         $this->product = Product::where('sku', 'SKU-001')->firstOrFail();
-        $this->receipt = app(GoodsReceiptService::class)->receive($this->product->id, 5, 'GRN-001', null);
+        $this->receipt = app(GoodsReceiptService::class)->receive([['product_id' => $this->product->id, 'qty' => 5]], 'GRN-001', null);
     }
 
     public function test_voids_receipt(): void
@@ -63,11 +63,33 @@ class VoidReceiptTest extends TestCase
         $this->assertState(stock: 3, status: 'POSTED');
     }
 
+    public function test_voids_all_items_or_none(): void
+    {
+        $other = Product::where('sku', 'SKU-002')->firstOrFail();
+        $receipt = app(GoodsReceiptService::class)->receive([
+            ['product_id' => $this->product->id, 'qty' => 2],
+            ['product_id' => $other->id, 'qty' => 3],
+        ], null, null);
+
+        $other->update(['stock' => 1]);
+        $this->postJson("/receipts/{$receipt->id}/void")->assertConflict();
+        $this->assertSame(17, $this->product->fresh()->stock);
+        $this->assertSame('POSTED', $receipt->fresh()->status);
+
+        $other->update(['stock' => 28]);
+        $this->postJson("/receipts/{$receipt->id}/void")->assertOk();
+        $this->assertSame(15, $this->product->fresh()->stock);
+        $this->assertSame(25, $other->fresh()->stock);
+    }
+
     public function test_voided_reference_stays_used(): void
     {
         $this->postJson("/receipts/{$this->receipt->id}/void")->assertOk();
 
-        $this->postJson('/receipts', ['product_id' => $this->product->id, 'qty' => 5, 'reference_no' => 'GRN-001'])
+        $this->postJson('/receipts', [
+            'items' => [['product_id' => $this->product->id, 'qty' => 5]],
+            'reference_no' => 'GRN-001',
+        ])
             ->assertUnprocessable()
             ->assertOnlyJsonValidationErrors('reference_no');
     }

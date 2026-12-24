@@ -85,7 +85,7 @@ class ManageProductTest extends TestCase
     public function test_rejects_deleting_product_with_history(): void
     {
         $service = app(GoodsReceiptService::class);
-        $receipt = $service->receive($this->product->id, 5, null, null);
+        $receipt = $service->receive([['product_id' => $this->product->id, 'qty' => 5]], null, null);
 
         $assertRejected = fn () => $this->deleteJson("/products/{$this->product->id}")
             ->assertConflict()

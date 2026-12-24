@@ -4,29 +4,39 @@ namespace App\Services;
 
 use App\Models\GoodsReceipt;
 use App\Models\Product;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class GoodsReceiptService
 {
-    public function receive(int $productId, int $qty, ?string $referenceNo, ?string $note): GoodsReceipt
+    /**
+     * @param  array<int, array{product_id: int|string, qty: int|string}>  $items
+     */
+    public function receive(array $items, ?string $referenceNo, ?string $note): GoodsReceipt
     {
-        return DB::transaction(function () use ($productId, $qty, $referenceNo, $note) {
-            $product = Product::lockForUpdate()->findOrFail($productId);
-
-            $stockBefore = $product->stock;
-            $stockAfter = $stockBefore + $qty;
+        return DB::transaction(function () use ($items, $referenceNo, $note) {
+            $products = $this->lockProducts(array_column($items, 'product_id'));
 
             $receipt = GoodsReceipt::create(['reference_no' => $referenceNo, 'note' => $note]);
-            $receipt->items()->create([
-                'product_id' => $product->id,
-                'qty' => $qty,
-                'stock_before' => $stockBefore,
-                'stock_after' => $stockAfter,
-            ]);
 
-            $product->update(['stock' => $stockAfter]);
+            foreach ($items as $item) {
+                $product = $products[$item['product_id']]
+                    ?? throw new NotFoundHttpException('Barang tidak ditemukan.');
+
+                $stockBefore = $product->stock;
+                $stockAfter = $stockBefore + (int) $item['qty'];
+
+                $receipt->items()->create([
+                    'product_id' => $product->id,
+                    'qty' => (int) $item['qty'],
+                    'stock_before' => $stockBefore,
+                    'stock_after' => $stockAfter,
+                ]);
+
+                $product->update(['stock' => $stockAfter]);
+            }
 
             return $receipt->load('items.product:id,sku,name');
         });
@@ -42,11 +52,7 @@ class GoodsReceiptService
                 throw new ConflictHttpException('Transaksi sudah dibatalkan.');
             }
 
-            $products = Product::whereIn('id', $receipt->items->pluck('product_id'))
-                ->orderBy('id')
-                ->lockForUpdate()
-                ->get()
-                ->keyBy('id');
+            $products = $this->lockProducts($receipt->items->pluck('product_id')->all());
 
             foreach ($receipt->items as $item) {
                 $product = $products[$item->product_id];
@@ -62,5 +68,15 @@ class GoodsReceiptService
 
             return $receipt->load('items.product:id,sku,name');
         });
+    }
+
+    /**
+     * Kunci barang urut id supaya dua transaksi tidak saling menunggu (deadlock).
+     *
+     * @return Collection<int, Product>
+     */
+    private function lockProducts(array $ids): Collection
+    {
+        return Product::whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
     }
 }
