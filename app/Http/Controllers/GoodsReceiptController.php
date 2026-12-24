@@ -34,4 +34,9 @@ class GoodsReceiptController extends Controller
 
         return response()->json($receipt, 201);
     }
+
+    public function void(int $id, GoodsReceiptService $service): JsonResponse
+    {
+        return response()->json($service->void($id));
+    }
 }

@@ -78,7 +78,8 @@
                                 <th class="py-2 pr-4 text-right font-medium">Stok sebelum</th>
                                 <th class="py-2 pr-4 text-right font-medium">Stok sesudah</th>
                                 <th class="py-2 pr-4 font-medium">Catatan</th>
-                                <th class="py-2 font-medium">Status</th>
+                                <th class="py-2 pr-4 font-medium">Status</th>
+                                <th class="py-2 font-medium">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="receipts" class="divide-y divide-slate-100"></tbody>

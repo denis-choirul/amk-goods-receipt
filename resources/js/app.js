@@ -72,8 +72,23 @@ function statusCell(status) {
     badge.className = `rounded-full px-2 py-0.5 text-xs font-medium ${color}`;
     badge.textContent = status;
 
-    const td = cell('', 'py-2');
+    const td = cell('');
     td.append(badge);
+
+    return td;
+}
+
+function actionCell(receipt) {
+    const td = cell('', 'py-2 whitespace-nowrap');
+
+    if (receipt.status === 'POSTED') {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'font-medium text-red-700 hover:underline disabled:cursor-not-allowed disabled:opacity-50';
+        button.textContent = 'Batalkan (Void)';
+        button.addEventListener('click', () => voidReceipt(receipt, button));
+        td.append(button);
+    }
 
     return td;
 }
@@ -111,13 +126,14 @@ function renderReceipts(page) {
                 cell(numberFormat.format(item.stock_after), numeric),
                 cell(receipt.note ?? '-', 'py-2 pr-4 max-w-64 break-words whitespace-pre-line'),
                 statusCell(receipt.status),
+                actionCell(receipt),
             ),
         ),
     );
 
     if (rows.length === 0) {
         const empty = cell('Belum ada riwayat.', 'py-6 text-center text-slate-600');
-        empty.colSpan = 8;
+        empty.colSpan = 9;
         rows.push(row(empty));
     }
 
@@ -212,6 +228,30 @@ form.addEventListener('submit', async (event) => {
         submitButton.textContent = 'Simpan';
     }
 });
+
+async function voidReceipt(receipt, button) {
+    const label = receipt.reference_no ? `transaksi ${receipt.reference_no}` : 'transaksi ini';
+    if (!confirm(`Batalkan ${label}? Stok akan dikurangi dan pembatalan tidak bisa diurungkan.`)) {
+        return;
+    }
+
+    button.disabled = true;
+
+    try {
+        await request(`/receipts/${receipt.id}/void`, { method: 'POST' });
+        notify('success', 'Transaksi berhasil dibatalkan.');
+        await refreshAfterSave(currentPage);
+    } catch (error) {
+        if (error.status === 409) {
+            notify('error', error.body.message);
+            await refresh().catch(() => {});
+        } else {
+            notifyFailure(error);
+        }
+    } finally {
+        button.disabled = false;
+    }
+}
 
 async function openPage(page) {
     try {
