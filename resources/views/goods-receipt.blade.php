@@ -57,7 +57,7 @@
                     </section>
 
                     <section class="min-w-0 rounded-lg border border-slate-200 bg-white p-5">
-                        <h2 class="text-lg font-semibold">Stok Barang</h2>
+                        <h2 class="text-lg font-semibold">Daftar Barang</h2>
                         <div class="mt-4 overflow-x-auto">
                             <table class="w-full text-left text-sm">
                                 <thead class="border-b border-slate-200 text-slate-600">
@@ -74,7 +74,7 @@
                 </div>
 
                 <section class="mt-6 rounded-lg border border-slate-200 bg-white p-5">
-                    <h2 class="text-lg font-semibold">Riwayat</h2>
+                    <h2 class="text-lg font-semibold">Riwayat Barang Masuk</h2>
                     <div class="mt-4 overflow-x-auto">
                         <table class="w-full text-left text-sm">
                             <thead class="border-b border-slate-200 whitespace-nowrap text-slate-600">

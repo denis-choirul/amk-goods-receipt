@@ -37,6 +37,8 @@ export function notifyFailure(error) {
         notify('error', 'Sesi berakhir. Muat ulang halaman lalu coba lagi.');
     } else if (error.status >= 400 && error.status < 500) {
         notify('error', 'Permintaan ditolak. Muat ulang halaman lalu coba lagi.');
+    } else if (error.status >= 500) {
+        notify('error', 'Terjadi kesalahan di server. Periksa riwayat sebelum mencoba lagi.');
     } else {
         notify('error', 'Gagal menghubungi server. Periksa riwayat sebelum mencoba lagi.');
     }
@@ -88,6 +90,10 @@ export function showErrors(fields, errors) {
     }
 }
 
+function notifyInvalid(errors) {
+    notify('error', `Data belum tersimpan. ${Object.values(errors).flat().join(' ')}`);
+}
+
 export function setSaving(form, saving) {
     const button = form.querySelector('[type="submit"]');
     form.querySelector('fieldset').disabled = saving;
@@ -107,7 +113,7 @@ export function handleSubmit(form, fields, { validate, save, onSaved, onError })
         const errors = validate(input);
         showErrors(fields, errors);
         if (Object.keys(errors).length > 0) {
-            notify('error', 'Data belum tersimpan. Periksa kembali isian form.');
+            notifyInvalid(errors);
             return;
         }
 
@@ -121,7 +127,7 @@ export function handleSubmit(form, fields, { validate, save, onSaved, onError })
             setSaving(form, false);
             if (error.status === 422 && error.body?.errors) {
                 showErrors(fields, error.body.errors);
-                notify('error', 'Data belum tersimpan. Periksa kembali isian form.');
+                notifyInvalid(error.body.errors);
             } else if (!(await onError?.(error))) {
                 notifyFailure(error);
             }
